@@ -100,7 +100,6 @@ public class PlayerAttack : MonoBehaviour
         var kb = Keyboard.current;
         if (kb == null) return;
 
-        // Basic attack — tap for instant, hold for charged
         if (kb.spaceKey.wasPressedThisFrame && cooldownTimer <= 0f)
         {
             chargeTimer = 0f;
@@ -136,7 +135,6 @@ public class PlayerAttack : MonoBehaviour
             DestroyChargeVFX();
         }
 
-        // Energy Bolt skill — hold Q to charge, release to fire toward mouse
         if (kb.qKey.wasPressedThisFrame && skillCooldownTimer <= 0f && !qIsCharging)
         {
             qChargeTimer = 0f;
@@ -274,12 +272,9 @@ public class PlayerAttack : MonoBehaviour
 
     IEnumerator AttackBoostCoroutine(float multiplier, float duration)
     {
-        int origAtk   = attackDamage;
-        int origSkill = skillDamage;
-        int origSlam  = slamDamage;
-        attackDamage = Mathf.RoundToInt(attackDamage * multiplier);
-        skillDamage  = Mathf.RoundToInt(skillDamage  * multiplier);
-        slamDamage   = Mathf.RoundToInt(slamDamage   * multiplier);
+        attackDamage = Mathf.RoundToInt(_baseAtk   * multiplier) + Mathf.RoundToInt(SkillTreeManager.Instance?.GetTotalBonus(StatType.AttackDamage) ?? 0);
+        skillDamage  = Mathf.RoundToInt(_baseSkillDmg * multiplier) + Mathf.RoundToInt(SkillTreeManager.Instance?.GetTotalBonus(StatType.SkillDamage) ?? 0);
+        slamDamage   = Mathf.RoundToInt(_baseSlam  * multiplier) + Mathf.RoundToInt(SkillTreeManager.Instance?.GetTotalBonus(StatType.SlamDamage) ?? 0);
         FloatingText.Spawn("ATK BOOST!", transform.position + Vector3.up * 2.2f,
                            new Color(1f, 0.3f, 0.1f), 54f);
         AttackBoostTimer = duration;
@@ -289,9 +284,7 @@ public class PlayerAttack : MonoBehaviour
             yield return null;
         }
         AttackBoostTimer = 0f;
-        attackDamage = origAtk;
-        skillDamage  = origSkill;
-        slamDamage   = origSlam;
+        RefreshTreeBonuses();
     }
 
     void BeginChargeVFX()

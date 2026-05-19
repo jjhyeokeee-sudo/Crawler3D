@@ -100,7 +100,6 @@ public class PlayerHUD : MonoBehaviour
         infoBg.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.5f);
         Stretch(infoBg.GetComponent<RectTransform>());
 
-        // Score multiplier golden glow border
         var glowGO = MakeChild("ScoreGlow", infoRoot.transform);
         scorePanelGlow = glowGO.AddComponent<Image>();
         scorePanelGlow.color = new Color(1f, 0.85f, 0.1f, 0f);

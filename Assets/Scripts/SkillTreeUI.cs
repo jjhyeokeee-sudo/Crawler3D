@@ -32,6 +32,7 @@ public class SkillTreeUI : MonoBehaviour
     {
         if (Instance != null) { Destroy(gameObject); return; }
         Instance = this;
+        DontDestroyOnLoad(gameObject);
     }
 
     void Start()
@@ -40,11 +41,23 @@ public class SkillTreeUI : MonoBehaviour
         BuildUI();
         SetVisible(false);
         SkillTreeManager.OnTreeChanged += RefreshNodes;
+        PlayerHealth.OnDeath += OnGameEnd;
     }
 
     void OnDestroy()
     {
         SkillTreeManager.OnTreeChanged -= RefreshNodes;
+        PlayerHealth.OnDeath -= OnGameEnd;
+    }
+
+    void OnGameEnd()
+    {
+        if (isOpen)
+        {
+            isOpen = false;
+            panel.SetActive(false);
+            // Time.timeScale은 GameManager가 처리하므로 건드리지 않음
+        }
     }
 
     void Update()
@@ -55,7 +68,11 @@ public class SkillTreeUI : MonoBehaviour
 
     void Toggle()
     {
-        if (GameManager.IsGameEnded) return;
+        if (GameManager.IsGameEnded)
+        {
+            if (isOpen) OnGameEnd();
+            return;
+        }
         SetVisible(!isOpen);
     }
 
@@ -63,7 +80,8 @@ public class SkillTreeUI : MonoBehaviour
     {
         isOpen = v;
         panel.SetActive(v);
-        Time.timeScale = v ? 0f : 1f;
+        if (!GameManager.IsGameEnded)
+            Time.timeScale = v ? 0f : 1f;
         if (v) RefreshNodes();
     }
 
@@ -382,7 +400,6 @@ public class SkillTreeUI : MonoBehaviour
         var go  = new GameObject("Img");
         go.transform.SetParent(parent.transform, false);
         go.AddComponent<Image>().color = col;
-        go.AddComponent<RectTransform>();
         return go;
     }
 
@@ -405,7 +422,6 @@ public class SkillTreeUI : MonoBehaviour
         t.fontStyle = style;
         t.alignment = TextAnchor.MiddleCenter;
         t.font      = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        go.AddComponent<RectTransform>();
         return go;
     }
 

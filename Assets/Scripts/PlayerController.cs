@@ -114,8 +114,8 @@ public class PlayerController : MonoBehaviour
 
     System.Collections.IEnumerator SpeedBoostCoroutine(float multiplier, float duration)
     {
-        float orig = moveSpeed;
-        moveSpeed = orig * multiplier;
+        float treeBonus = SkillTreeManager.Instance?.GetTotalBonus(StatType.MoveSpeed) ?? 0f;
+        moveSpeed = (_baseMoveSpeed + treeBonus) * multiplier;
         FloatingText.Spawn($"SPEED +{Mathf.RoundToInt((multiplier - 1f) * 100f)}%",
                            transform.position + Vector3.up * 2f, new Color(1f, 0.6f, 0.1f), 52f);
         SpeedBoostTimer = duration;
@@ -125,7 +125,7 @@ public class PlayerController : MonoBehaviour
             yield return null;
         }
         SpeedBoostTimer = 0f;
-        moveSpeed = orig;
+        RefreshTreeBonuses();
     }
 
     void Start()

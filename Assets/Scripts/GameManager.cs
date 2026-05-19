@@ -34,6 +34,7 @@ public class GameManager : MonoBehaviour
     {
         if (Instance != null) { Destroy(gameObject); return; }
         Instance = this;
+        IsGameEnded = false;
     }
 
     void OnEnable()  { PlayerHealth.OnDeath += HandleGameOver; }
@@ -536,7 +537,6 @@ public class GameManager : MonoBehaviour
         SetWaveAlpha(1f);
         if (waveTextRect != null) waveTextRect.localScale = Vector3.one;
 
-        // Hold
         float elapsed = 0f;
         while (elapsed < holdTime)
         {

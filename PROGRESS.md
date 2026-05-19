@@ -1,7 +1,7 @@
 ﻿# Crawler 3D — 개발 진척도
 
 > 마지막 업데이트: 2026-05-17  
-> 엔진: Unity | 씬: SampleScene (게임), MainManu (메뉴)
+> 엔진: Unity | 씬: SampleScene (게임), MainMenu (메뉴)
 
 ---
 
@@ -60,11 +60,11 @@
 ## 미구현 / 할 일
 
 ### 버그 & 연결 누락 (즉시 수정 필요)
-- [ ] **BomberAI 스폰 미연결** — `BomberAI.cs`는 완성됐지만 `EnemySpawner`에 `SpawnBomber()` 없음, 게임에서 Bomber가 전혀 등장하지 않음
+- [x] **BomberAI 스폰 연결 완료** — Wave 2+, `i % 7 == 6` 조건으로 스폰
 - [ ] **AudioManager 클립 미연결** — 모든 `AudioClip` 필드가 Inspector에서 null, SFX 전혀 미재생
 - [ ] **EnemySpawner.enemyPrefab / spawnPoints 미연결** — Inspector에서 연결 안 되면 스폰 불가
 - [ ] **EnemyHealth.dropPrefab 미연결** — null이면 일반 드롭이 나오지 않음 (특수 드롭은 코드 직접 생성이므로 무관)
-- [ ] **씬 이름 오타** — 코드 전체 `"MainManu"` 사용 중, 실제 씬 파일명과 일치 여부 확인 필요
+- [x] **씬 이름 정상** — `Assets/Scenes/MainMenu.unity`, 코드 전체 `"MainMenu"` 사용 중
 
 ### 콘텐츠 확장
 - [ ] **레벨업 스킬 선택 UI** — 현재 레벨업 시 고정 스탯 증가만, "3가지 중 1개 선택" 업그레이드 화면 없음
@@ -108,9 +108,9 @@
 | EnemyHealth.cs | ✅ | 드롭 로직 포함 |
 | EnemyHitbox.cs | ✅ | 스윕 히트박스 |
 | EnemyHealthBar.cs | ✅ | |
-| EnemySpawner.cs | ⚠️ | BomberAI 스폰 누락 |
+| EnemySpawner.cs | ✅ | |
 | RangedEnemyAI.cs | ✅ | |
-| BomberAI.cs | ⚠️ | 코드 완성, 스폰 연결 필요 |
+| BomberAI.cs | ✅ | Wave 2+ 스폰 연결 |
 | BossHealthUI.cs | ✅ | |
 | EnemyProjectile.cs | ✅ | 유도탄 포함 |
 | ScoreManager.cs | ✅ | |
@@ -132,6 +132,10 @@
 | ConfettiDot.cs | ✅ | |
 | FlameFlicker.cs | ✅ | |
 | ArenaGuard.cs | ✅ | |
+| PlayerProjectile.cs | ✅ | Q스킬 투사체 |
+| SkillNodeData.cs | ✅ | 스킬 트리 노드 데이터 |
+| SkillTreeManager.cs | ✅ | 스킬 트리 로직 |
+| SkillTreeUI.cs | ✅ | Tab키 방사형 트리 UI |
 
 ---
 
@@ -140,44 +144,8 @@
 | 2026-05-12 | 프로젝트 초기 설정, MainMenuManager/GameManager/EnemyHitbox/EnemyAI 구현 |
 | 2026-05-13~14 | EnemyAI 히트박스 시스템 집중 개발 (RightHand 본 기반 스윕, 디버그 오버레이) |
 | 2026-05-17 | 전체 시스템 확장: ScoreManager(콤보/스트릭), AchievementManager(30+개), PlayerProgression(레벨업), EnemySpawner(Heavy/Ranged/Berserker/Boss/Minion), RangedEnemyAI(예측사격/유도탄), BomberAI, ItemPickup(7종), ItemSpawner, MinimapUI, DungeonDecorator, AudioManager, PauseManager, BossHealthUI, WaveEndVFX, ArenaGuard, CameraShake 등 대규모 기능 추가 |
-| 2026-05-19 | SkillNodeData.cs 수정 | SkillNodeData.cs |
-| 2026-05-19 | PlayerProgression.cs 수정 | PlayerProgression.cs |
-| 2026-05-19 | PlayerProgression.cs 수정 | PlayerProgression.cs |
-| 2026-05-19 | PlayerProgression.cs 수정 | PlayerProgression.cs |
-| 2026-05-19 | PlayerAttack.cs 수정 | PlayerAttack.cs |
-| 2026-05-19 | PlayerHealth.cs 수정 | PlayerHealth.cs |
-| 2026-05-19 | PlayerHealth.cs 수정 | PlayerHealth.cs |
-| 2026-05-19 | PlayerController.cs 수정 | PlayerController.cs |
-| 2026-05-19 | PlayerController.cs 수정 | PlayerController.cs |
-| 2026-05-19 | PlayerAttack.cs 수정 | PlayerAttack.cs |
-| 2026-05-19 | PlayerHealth.cs 수정 | PlayerHealth.cs |
-| 2026-05-19 | PlayerController.cs 수정 | PlayerController.cs |
-| 2026-05-19 | PlayerController.cs 수정 | PlayerController.cs |
-| 2026-05-19 | PlayerAttack.cs 수정 | PlayerAttack.cs |
-| 2026-05-19 | PlayerAttack.cs 수정 | PlayerAttack.cs |
-| 2026-05-19 | PlayerAttack.cs 수정 | PlayerAttack.cs |
-| 2026-05-19 | ItemPickup.cs 수정 | ItemPickup.cs |
-| 2026-05-19 | AudioManager.cs 수정 | AudioManager.cs |
-| 2026-05-19 | AudioManager.cs 수정 | AudioManager.cs |
-| 2026-05-19 | BomberAI.cs 수정 | BomberAI.cs |
-| 2026-05-19 | EnemySpawner.cs 수정 | EnemySpawner.cs |
-| 2026-05-19 | EnemySpawner.cs 수정 | EnemySpawner.cs |
-| 2026-05-19 | EnemySpawner.cs 수정 | EnemySpawner.cs |
-| 2026-05-19 | PlayerProgression.cs 수정 | PlayerProgression.cs |
-| 2026-05-19 | PlayerProgression.cs 수정 | PlayerProgression.cs |
-| 2026-05-19 | PlayerAttack.cs 수정 | PlayerAttack.cs |
-| 2026-05-19 | SkillNodeData.cs 수정 | SkillNodeData.cs |
-| 2026-05-19 | PauseManager.cs 수정 | PauseManager.cs |
-| 2026-05-19 | PauseManager.cs 수정 | PauseManager.cs |
-| 2026-05-19 | AchievementManager.cs 수정 | AchievementManager.cs |
-| 2026-05-19 | AchievementManager.cs 수정 | AchievementManager.cs |
-| 2026-05-19 | RangedEnemyAI.cs 수정 | RangedEnemyAI.cs |
-| 2026-05-19 | BomberAI.cs 수정 | BomberAI.cs |
-| 2026-05-19 | BomberAI.cs 수정 | BomberAI.cs |
-| 2026-05-19 | MinimapUI.cs 수정 | MinimapUI.cs |
-| 2026-05-19 | EnemyHealthBar.cs 수정 | EnemyHealthBar.cs |
-| 2026-05-19 | EnemyHealthBar.cs 수정 | EnemyHealthBar.cs |
-| 2026-05-19 | PlayerAttack.cs 수정 | PlayerAttack.cs |
-| 2026-05-19 | PlayerAttack.cs 수정 | PlayerAttack.cs |
+| 2026-05-19 | 스킬 트리 시스템 (SkillNodeData/SkillTreeManager/SkillTreeUI), PlayerProjectile 추가, 이동 버벅임·카메라 줌·적 히트박스·Q스킬 대규모 수정 |
+| 2026-05-19 | 버그 수정: 스킬 트리 열린 채 게임 종료 시 timeScale 동결, 씬 재로드 시 캔버스 중복 생성, 속도·공격 부스트 스택 시 값 오염 |
+| 2026-05-20 | 버그 수정: SkillTreeUI RectTransform 이중 등록 (MakeImage/MakeText), GameManager.IsGameEnded 재시작 후 미리셋 |
 
-*마지막 업데이트: 2026-05-19*
+*마지막 업데이트: 2026-05-20*
