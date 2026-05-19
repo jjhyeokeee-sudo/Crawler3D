@@ -147,5 +147,7 @@
 | 2026-05-19 | 스킬 트리 시스템 (SkillNodeData/SkillTreeManager/SkillTreeUI), PlayerProjectile 추가, 이동 버벅임·카메라 줌·적 히트박스·Q스킬 대규모 수정 |
 | 2026-05-19 | 버그 수정: 스킬 트리 열린 채 게임 종료 시 timeScale 동결, 씬 재로드 시 캔버스 중복 생성, 속도·공격 부스트 스택 시 값 오염 |
 | 2026-05-20 | 버그 수정: SkillTreeUI RectTransform 이중 등록 (MakeImage/MakeText), GameManager.IsGameEnded 재시작 후 미리셋 |
+| 2026-05-20 | EnemySpawner.cs 수정 | EnemySpawner.cs |
+| 2026-05-20 | EnemySpawner.cs 수정 | EnemySpawner.cs |
 
 *마지막 업데이트: 2026-05-20*

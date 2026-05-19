@@ -64,11 +64,13 @@ public class EnemySpawner : MonoBehaviour
         for (int w = 1; w <= totalWaves; w++)
         {
             CurrentWave = w;
+            Debug.Log($"[GAME] Wave {w} started");
             GameManager.Instance?.OnWaveStart(w);
 
             yield return StartCoroutine(SpawnWave());
             yield return new WaitUntil(() => AliveCount() == 0);
 
+            Debug.Log($"[GAME] Wave {w} cleared (alive={AliveCount()})");
             GameManager.Instance?.OnWaveEnd(w);
 
             if (w < totalWaves)
@@ -124,6 +126,7 @@ public class EnemySpawner : MonoBehaviour
         IsSpawning = true;
         int count = Mathf.Min(baseEnemyCount + (CurrentWave - 1) * enemyCountPerWave, 20);
         bool isBossWave = enableBossWave && !GameSettings.EndlessMode && CurrentWave == totalWaves;
+        Debug.Log($"[GAME] SpawnWave W{CurrentWave}: count={count} boss={isBossWave}");
         // 엔드리스 모드에서는 5웨이브마다 보스 웨이브
         if (GameSettings.EndlessMode && CurrentWave > totalWaves && (CurrentWave - totalWaves) % 5 == 0)
             isBossWave = true;
