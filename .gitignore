@@ -1,0 +1,25 @@
+# Unity generated
+Library/
+Temp/
+Obj/
+Logs/
+MemoryCaptures/
+UserSettings/
+
+# VS / Rider generated
+.vsconfig
+*.csproj
+*.sln
+*.suo
+*.user
+*.pidb
+*.booproj
+.vs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build outputs
+Build/
+Builds/
