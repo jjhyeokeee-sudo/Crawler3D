@@ -14,10 +14,10 @@ public class PlayerAttack : MonoBehaviour
     public float critChance     = 0.2f;
     public float critMultiplier = 2f;
 
-    [Header("Skill: Whirlwind (Q)")]
-    public float skillRange    = 5f;
+    [Header("Skill: Energy Bolt (Q)")]
     public int   skillDamage   = 30;
     public float skillCooldown = 5f;
+    public float boltSpeed     = 20f;
 
     [Header("Skill: Ground Slam (E)")]
     public float slamRange    = 4.5f;
@@ -34,6 +34,11 @@ public class PlayerAttack : MonoBehaviour
     private bool  isCharging;
     private GameObject chargeVFX;
     const float ChargeThreshold = 0.65f;
+
+    private float qChargeTimer;
+    private bool  qIsCharging;
+    private GameObject qChargeVFX;
+    const float QChargeMax = 0.8f;
 
     public float ChargeRatio => isCharging ? Mathf.Clamp01(chargeTimer / ChargeThreshold) : 0f;
     public bool  IsCharging  => isCharging;
@@ -131,14 +136,33 @@ public class PlayerAttack : MonoBehaviour
             DestroyChargeVFX();
         }
 
-        // Whirlwind skill
-        if (kb.qKey.wasPressedThisFrame && skillCooldownTimer <= 0f)
+        // Energy Bolt skill — hold Q to charge, release to fire toward mouse
+        if (kb.qKey.wasPressedThisFrame && skillCooldownTimer <= 0f && !qIsCharging)
         {
-            skillCooldownTimer = skillCooldown;
-            if (anim != null) anim.SetTrigger(AtkHash);
-            DoAttack(transform.position, skillRange, skillDamage);
-            SpawnWhirlwindVFX();
-            AudioManager.Instance?.PlayPlayerSkill();
+            qChargeTimer = 0f;
+            qIsCharging  = true;
+            BeginQChargeVFX();
+        }
+
+        if (qIsCharging && skillCooldownTimer <= 0f)
+        {
+            qChargeTimer += Time.deltaTime;
+            UpdateQChargeVFX(Mathf.Clamp01(qChargeTimer / QChargeMax));
+
+            if (kb.qKey.wasReleasedThisFrame || qChargeTimer >= QChargeMax)
+            {
+                float ratio = Mathf.Clamp01(qChargeTimer / QChargeMax);
+                qIsCharging = false;
+                DestroyQChargeVFX();
+                skillCooldownTimer = skillCooldown;
+                FireEnergyBolt(ratio);
+                AudioManager.Instance?.PlayPlayerSkill();
+            }
+        }
+        else if (qIsCharging && skillCooldownTimer > 0f)
+        {
+            qIsCharging = false;
+            DestroyQChargeVFX();
         }
 
         // Ground Slam skill
@@ -367,29 +391,100 @@ public class PlayerAttack : MonoBehaviour
         Destroy(ring);
     }
 
-    void SpawnWhirlwindVFX()
+    void BeginQChargeVFX()
     {
-        var vfx = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        vfx.name = "WhirlwindVFX";
-        vfx.transform.position   = transform.position + Vector3.up * 0.05f;
-        vfx.transform.localScale = new Vector3(skillRange * 2f, 0.05f, skillRange * 2f);
+        qChargeVFX = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        qChargeVFX.name = "QChargeVFX";
+        qChargeVFX.transform.SetParent(transform, false);
+        qChargeVFX.transform.localPosition = new Vector3(0f, 1.2f, 0.8f);
+        var col = qChargeVFX.GetComponent<Collider>(); col.enabled = false; Destroy(col);
+        qChargeVFX.transform.localScale = Vector3.zero;
+    }
 
-        if (vfx.TryGetComponent<Collider>(out var col)) Destroy(col);
-
-        var mr  = vfx.GetComponent<MeshRenderer>();
+    void UpdateQChargeVFX(float ratio)
+    {
+        if (qChargeVFX == null) return;
+        float s = Mathf.Lerp(0.05f, 0.6f, ratio);
+        qChargeVFX.transform.localScale = Vector3.one * s;
+        var mr  = qChargeVFX.GetComponent<MeshRenderer>();
         var mpb = new MaterialPropertyBlock();
-        mpb.SetColor("_BaseColor", new Color(0.3f, 0.6f, 1f, 0.4f));
+        Color col = Color.Lerp(new Color(0.3f, 0.6f, 1f), new Color(0.75f, 0.25f, 1f), ratio);
+        mpb.SetColor("_BaseColor",     col);
+        mpb.SetColor("_EmissionColor", col * 2.5f);
+        mr.SetPropertyBlock(mpb);
+    }
+
+    void DestroyQChargeVFX()
+    {
+        if (qChargeVFX != null) { Destroy(qChargeVFX); qChargeVFX = null; }
+    }
+
+    void FireEnergyBolt(float chargeRatio)
+    {
+        if (Camera.main == null) return;
+
+        // Mouse → world position on player-height plane
+        var mouse = Mouse.current;
+        Vector2 mouseScreen = mouse != null ? mouse.position.ReadValue()
+                                            : new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+        var ray   = Camera.main.ScreenPointToRay(mouseScreen);
+        var plane = new Plane(Vector3.up, transform.position + Vector3.up);
+        Vector3 mouseWorld = transform.position + transform.forward * 8f;
+        if (plane.Raycast(ray, out float t)) mouseWorld = ray.GetPoint(t);
+
+        Vector3 spawnPos = transform.position + Vector3.up * 1.2f;
+        Vector3 dir      = mouseWorld - spawnPos; dir.y = 0f;
+        if (dir.sqrMagnitude < 0.01f) dir = transform.forward;
+        dir.Normalize();
+
+        transform.rotation = Quaternion.LookRotation(dir);
+        if (anim != null) anim.SetTrigger(AtkHash);
+
+        int   projDmg   = Mathf.RoundToInt(skillDamage * Mathf.Lerp(1f, 2.5f, chargeRatio));
+        float projSize  = Mathf.Lerp(0.32f, 0.62f, chargeRatio);
+        float projSpd   = Mathf.Lerp(22f, 16f, chargeRatio);
+        Color projColor = Color.Lerp(new Color(0.3f, 0.6f, 1f), new Color(0.75f, 0.25f, 1f), chargeRatio);
+
+        var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        go.name = "EnergyBolt";
+        go.transform.position   = spawnPos;
+        go.transform.localScale = Vector3.one * projSize;
+
+        var sc = go.GetComponent<Collider>(); sc.enabled = false; Destroy(sc);
+        var trigger = go.AddComponent<SphereCollider>(); trigger.isTrigger = true; trigger.radius = 0.8f;
+
+        var mr  = go.GetComponent<MeshRenderer>();
+        var mpb = new MaterialPropertyBlock();
+        mpb.SetColor("_BaseColor",     projColor);
+        mpb.SetColor("_EmissionColor", projColor * 2f);
         mr.SetPropertyBlock(mpb);
 
-        Destroy(vfx, 0.35f);
+        var trail             = go.AddComponent<TrailRenderer>();
+        trail.time            = 0.18f;
+        trail.startWidth      = projSize * 0.7f;
+        trail.endWidth        = 0f;
+        trail.material        = new Material(Shader.Find("Sprites/Default"));
+        trail.startColor      = new Color(projColor.r, projColor.g, projColor.b, 0.9f);
+        trail.endColor        = new Color(projColor.r, projColor.g, projColor.b, 0f);
+        trail.shadowCastingMode    = UnityEngine.Rendering.ShadowCastingMode.Off;
+        trail.receiveShadows       = false;
+        trail.generateLightingData = false;
+
+        var proj            = go.AddComponent<PlayerProjectile>();
+        proj.direction      = dir;
+        proj.speed          = projSpd;
+        proj.damage         = projDmg;
+        proj.critChance     = critChance;
+        proj.critMultiplier = critMultiplier;
+
+        DeathRingFX.Spawn(spawnPos, projColor, projSize * 1.4f);
+        Destroy(go, 3f);
     }
 
     void OnDrawGizmosSelected()
     {
         Gizmos.color = new Color(1f, 0.4f, 0f, 0.3f);
         Gizmos.DrawWireSphere(transform.position, attackRange);
-        Gizmos.color = new Color(0.3f, 0.6f, 1f, 0.2f);
-        Gizmos.DrawWireSphere(transform.position, skillRange);
         Gizmos.color = new Color(0.7f, 0.3f, 1f, 0.2f);
         Gizmos.DrawWireSphere(transform.position, slamRange);
     }

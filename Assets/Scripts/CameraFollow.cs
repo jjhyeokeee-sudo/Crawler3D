@@ -36,10 +36,8 @@ public class CameraFollow : MonoBehaviour
         }
 
         float extraY = bossPresent ? 5f : nearby > 4 ? 2.5f : nearby > 2 ? 1.2f : 0f;
-        float extraZ = bossPresent ? 2.5f : nearby > 4 ? 1.2f : 0f;
 
         offset.y = Mathf.Lerp(offset.y, baseY + extraY, zoomSmooth * Time.deltaTime);
-        offset.z = Mathf.Lerp(offset.z, baseZ - extraZ, zoomSmooth * Time.deltaTime);
 
         Vector3 desired = target.position + offset;
         transform.position = Vector3.Lerp(transform.position, desired, smooth * Time.deltaTime);

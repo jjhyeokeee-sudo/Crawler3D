@@ -63,7 +63,7 @@ public class PlayerController : MonoBehaviour
         ghost.name = "DashGhost";
         ghost.transform.SetPositionAndRotation(transform.position, transform.rotation);
         ghost.transform.localScale = new Vector3(0.65f, 0.9f, 0.65f);
-        Destroy(ghost.GetComponent<Collider>());
+        var ghostCol = ghost.GetComponent<Collider>(); ghostCol.enabled = false; Destroy(ghostCol);
 
         var mr  = ghost.GetComponent<MeshRenderer>();
         var mpb = new MaterialPropertyBlock();
@@ -97,7 +97,7 @@ public class PlayerController : MonoBehaviour
             go.name = "FootDust";
             go.transform.position   = transform.position + Random.insideUnitSphere * 0.2f;
             go.transform.localScale = Vector3.one * Random.Range(0.08f, 0.14f);
-            Destroy(go.GetComponent<Collider>());
+            var col = go.GetComponent<Collider>(); col.enabled = false; Destroy(col);
 
             var mpb = new MaterialPropertyBlock();
             mpb.SetColor("_BaseColor", new Color(0.6f, 0.55f, 0.45f, 0.6f));

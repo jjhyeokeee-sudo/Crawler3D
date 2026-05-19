@@ -246,13 +246,18 @@ public class EnemyAI : MonoBehaviour
                         recordedWindowEnd = n;
 #endif
 
-                        if (!swingHit && player != null && rightHandBone != null)
+                        if (!swingHit && player != null)
                         {
-                            float fistDist = Vector3.Distance(rightHandBone.position, player.position);
-                            if (fistDist <= fistHitRadius)
+                            float d = Vector3.Distance(transform.position, player.position);
+                            if (d <= attackRange)
                             {
-                                swingHit = true;
-                                DealAttackDamage(playerHealth);
+                                Vector3 toPlayer = player.position - transform.position; toPlayer.y = 0f;
+                                float signed = Vector3.SignedAngle(transform.forward, toPlayer, Vector3.up);
+                                if (signed >= sweepEndAngle && signed <= sweepStartAngle)
+                                {
+                                    swingHit = true;
+                                    DealAttackDamage(playerHealth);
+                                }
                             }
                         }
 
@@ -303,22 +308,7 @@ public class EnemyAI : MonoBehaviour
         lrEdge1.SetPosition(0, origin); lrEdge1.SetPosition(1, origin + e1 * sweepRange);
         lrEdge2.SetPosition(0, origin); lrEdge2.SetPosition(1, origin + e2 * sweepRange);
 
-        // 빨간 선 = 손 방향을 XZ 투영 → 노란 호와 같은 평면·같은 반경으로 표시
-        if (hitboxWindowActive && !swingHit && rightHandBone != null)
-        {
-            Vector3 toHand = rightHandBone.position - transform.position;
-            toHand.y = 0f;
-            if (toHand.sqrMagnitude > 0.001f)
-            {
-                lrSweepIndicator.enabled = true;
-                lrSweepIndicator.SetPosition(0, origin);
-                lrSweepIndicator.SetPosition(1, origin + toHand.normalized * sweepRange);
-            }
-        }
-        else
-        {
-            lrSweepIndicator.enabled = false;
-        }
+        lrSweepIndicator.enabled = false;
     }
 
     void ChangeState(EnemyState next)

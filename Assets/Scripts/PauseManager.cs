@@ -111,7 +111,7 @@ public class PauseManager : MonoBehaviour
         // Controls hint
         var hintGO = Child("Controls", cgo.transform);
         var ht     = hintGO.AddComponent<Text>();
-        ht.text      = "WASD 이동  |  Shift 대시  |  Space 공격 (꾹 누르면 차징)  |  Q 회오리  |  E 지진슬램  |  ESC 일시정지";
+        ht.text      = "WASD 이동  |  Shift 대시  |  Space 공격 (꾹 누르면 차징)  |  Q 에너지탄 (꾹 누르면 강화)  |  E 지진슬램  |  ESC 일시정지";
         ht.font      = Builtin();
         ht.fontSize  = 18;
         ht.color     = new Color(0.5f, 0.5f, 0.5f);
